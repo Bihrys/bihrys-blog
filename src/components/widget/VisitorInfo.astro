@@ -62,13 +62,19 @@ const style = Astro.props.style;
             <span class="info-label">浏 览 器:</span>
             <span id="browser" class="info-value">正在加载...</span>
         </div>
-        <div class="info-item">
+        <div id="cdn-info-row" class="info-item" hidden>
             <span class="icon-wrapper icon-node">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93c0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41c0 2.08-.8 3.97-2.1 5.39z"></path></svg>
             </span>
             <span class="info-label">CDN 节点:</span>
             <img id="cdn-node" class="cdn-logo" alt="Detecting..." />
         </div>
+        <script is:inline>
+            // One static build serves both routes. Keep the direct route hidden
+            // from the first paint, including when scripts load slowly.
+            document.getElementById('cdn-info-row').hidden =
+                window.location.hostname !== 'blog.bihrys.com';
+        </script>
     </div>
 
     <!-- IP 纯净度检测区域 -->
@@ -89,6 +95,9 @@ const style = Astro.props.style;
 </WidgetLayout>
 
 <style>
+    #cdn-info-row[hidden] {
+        display: none !important;
+    }
     .welcome-message {
         padding-bottom: 0.75rem;
         margin-bottom: 0.75rem;
@@ -227,6 +236,7 @@ const style = Astro.props.style;
     const CDN_IMG_VERCEL = '/cdn/vercel.png';
 
     const checkCDN = async () => {
+        if (window.location.hostname !== 'blog.bihrys.com') return;
         const imgEl = document.getElementById('cdn-node') as HTMLImageElement;
         if (!imgEl) return;
 
